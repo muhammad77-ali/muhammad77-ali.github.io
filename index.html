@@ -203,6 +203,23 @@
     .skill-chip.featured { border-color: rgba(79,140,255,.35); color: var(--accent); background: rgba(79,140,255,.08); }
     .skill-footnote { color: var(--quiet); margin: 18px 0 0; font: 400 .65rem var(--mono); }
 
+    .watch-intro { display: flex; align-items: center; gap: 12px; margin: -12px 0 24px; color: var(--muted); font-size: .83rem; }
+    .watch-live { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--accent-2); font: 500 .62rem var(--mono); white-space: nowrap; }
+    .watch-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    .watch-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+    .watch-card { position: relative; overflow: hidden; min-width: 0; padding: 24px; border: 1px solid var(--line); border-radius: 19px; background: linear-gradient(145deg, rgba(15,34,66,.96), rgba(8,20,40,.98)); }
+    .watch-number { color: var(--accent); font: 500 .66rem var(--mono); letter-spacing: .12em; }
+    .watch-icon { display: grid; place-items: center; width: 48px; height: 48px; margin: 17px 0; border: 1px solid var(--line-strong); border-radius: 14px; color: var(--accent-2); background: rgba(79,140,255,.09); font-size: 1.2rem; }
+    .watch-card h3 { margin: 0 0 9px; font-size: 1.08rem; letter-spacing: -.04em; }
+    .watch-card p { margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.65; }
+    .watch-topics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 17px; }
+    .watch-topics span { padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; color: #b8cbed; font: 400 .59rem var(--mono); }
+    .watch-sources { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 15px; background: rgba(12,26,50,.72); }
+    .watch-sources strong { flex-basis: 100%; color: var(--text); font-size: .77rem; }
+    .watch-sources a { color: var(--accent-2); font-size: .75rem; text-decoration: none; border-bottom: 1px solid rgba(141,183,255,.3); }
+    .watch-sources a:hover { color: white; border-color: white; }
+    .watch-method { margin-top: 15px; color: var(--quiet); font-size: .72rem; line-height: 1.6; }
+
     .timeline { display: grid; gap: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
     .timeline-item { display: grid; grid-template-columns: 190px 1fr; gap: 28px; padding: 27px 30px; background: rgba(12,26,50,.92); border-bottom: 1px solid var(--line); }
     .timeline-item:last-child { border-bottom: 0; }
@@ -240,8 +257,55 @@
     .footer-inner a { color: var(--muted); text-decoration: none; }
     .footer-inner a:hover { color: var(--accent); }
 
-    .reveal { opacity: 0; transform: translateY(10px); transition: opacity .42s ease, transform .42s ease; }
-    .reveal.visible { opacity: 1; transform: translateY(0); }
+    /* Motion system: layered light, depth and scroll reveals */
+    body::after {
+      content: ""; position: fixed; inset: -25%; z-index: -2; pointer-events: none;
+      background:
+        radial-gradient(ellipse at 18% 22%, rgba(35,91,190,.18), transparent 34%),
+        radial-gradient(ellipse at 82% 34%, rgba(22,67,145,.16), transparent 32%),
+        radial-gradient(ellipse at 52% 82%, rgba(55,112,210,.10), transparent 30%);
+      filter: blur(28px); animation: ambientDrift 22s ease-in-out infinite alternate;
+    }
+    @keyframes ambientDrift { 0% { transform: translate3d(-2%, -1%, 0) scale(1); } 100% { transform: translate3d(2%, 2%, 0) scale(1.08); } }
+    @keyframes orbitSpin { to { transform: rotate(336deg); } }
+    @keyframes orbitSpinReverse { to { transform: rotate(-336deg); } }
+    @keyframes floatCard { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    @keyframes pulseGlow { 0%,100% { box-shadow: 0 0 0 0 rgba(79,140,255,0), 0 0 22px rgba(79,140,255,.12); } 50% { box-shadow: 0 0 0 8px rgba(79,140,255,0), 0 0 38px rgba(79,140,255,.25); } }
+    @keyframes titleSweep { 0% { background-position: 100% 50%; } 100% { background-position: -100% 50%; } }
+    @keyframes riseIn { from { opacity: 0; transform: translateY(26px) scale(.985); filter: blur(5px); } to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
+    .hero-intro > * { animation: riseIn .8s cubic-bezier(.2,.75,.25,1) both; }
+    .hero-intro > *:nth-child(1) { animation-delay: .08s; }
+    .hero-intro > *:nth-child(2) { animation-delay: .18s; }
+    .hero-intro > *:nth-child(3) { animation-delay: .30s; }
+    .hero-intro > *:nth-child(4) { animation-delay: .42s; }
+    .hero-intro > *:nth-child(5) { animation-delay: .54s; }
+    .hero h1 .line-2 {
+      background: linear-gradient(105deg, #dce9ff 8%, #4f8cff 36%, #a9caff 52%, #dce9ff 72%);
+      background-size: 220% auto; background-clip: text; -webkit-background-clip: text;
+      -webkit-text-stroke: 0; color: transparent; animation: titleSweep 8s linear infinite;
+    }
+    .visual::before { animation: orbitSpin 34s linear infinite; }
+    .visual::after { animation: orbitSpinReverse 27s linear infinite; }
+    .profile-card { animation: floatCard 7s ease-in-out infinite; }
+    .availability i { animation: pulseGlow 2.8s ease-in-out infinite; }
+    .project, .skill-panel, .education, .about-card, .info-card, .watch-card, .timeline-item {
+      transform-style: preserve-3d; transition: transform .35s cubic-bezier(.2,.7,.2,1), border-color .35s ease, box-shadow .35s ease;
+    }
+    .project:hover, .watch-card:hover, .education:hover, .skill-panel:hover, .about-card:hover, .info-card:hover {
+      transform: translateY(-7px); border-color: rgba(79,140,255,.5); box-shadow: 0 24px 60px rgba(0,0,0,.26), 0 0 32px rgba(55,112,210,.08);
+    }
+    .project::before, .watch-card::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+      background: linear-gradient(115deg, transparent 20%, rgba(141,183,255,.08) 48%, transparent 76%);
+      transform: translateX(-100%); transition: opacity .25s ease;
+    }
+    .project:hover::before, .watch-card:hover::before { opacity: 1; animation: cardShimmer 1.1s ease; }
+    @keyframes cardShimmer { to { transform: translateX(100%); } }
+    .reveal { opacity: 0; transform: translateY(28px) scale(.985); filter: blur(4px); transition: opacity .75s ease, transform .75s cubic-bezier(.2,.75,.25,1), filter .75s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    .reveal.visible:nth-child(2) { transition-delay: .08s; }
+    .reveal.visible:nth-child(3) { transition-delay: .16s; }
+    .reveal.visible:nth-child(4) { transition-delay: .24s; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
       .reveal { opacity: 1; transform: none; }
@@ -275,7 +339,7 @@
       .visual::after { width: 360px; height: 220px; }
       .profile-card { width: min(100%, 340px); }
       .section { padding: 72px 0; }
-      .project-grid, .education-grid { grid-template-columns: 1fr; }
+      .project-grid, .education-grid, .watch-grid { grid-template-columns: 1fr; }
       .project-preview { min-height: 220px; }
       .timeline-item { grid-template-columns: 1fr; gap: 8px; padding: 22px; }
       .cv-card, .contact-panel { align-items: flex-start; flex-direction: column; }
@@ -316,7 +380,10 @@
       .section-head h2 { font-size: clamp(1.85rem, 9vw, 2.55rem); margin-top: 8px; }
       .section-head p { font-size: .82rem; line-height: 1.55; }
       .eyebrow { font-size: .62rem; letter-spacing: .13em; }
-      .project-grid, .skills-layout, .education-grid, .about-grid { grid-template-columns: minmax(0,1fr); gap: 12px; }
+      .project-grid, .skills-layout, .education-grid, .about-grid, .watch-grid { grid-template-columns: minmax(0,1fr); gap: 12px; }
+      .watch-card { padding: 19px; }
+      .watch-intro { align-items: flex-start; flex-direction: column; font-size: .78rem; }
+      .watch-sources { padding: 15px; gap: 9px; }
       .project { border-radius: 17px; }
       .project-preview { min-height: 170px; padding: 15px; }
       .mock-code { padding: 14px; }
@@ -357,6 +424,11 @@
       footer { padding: 22px 0 28px; font-size: .61rem; }
       .footer-inner { gap: 9px; }
     }
+    @media (max-width: 700px) {
+      .profile-card { animation-duration: 10s; }
+      .visual::before, .visual::after { animation-duration: 48s; }
+      .watch-card:hover, .project:hover { transform: none; }
+    }
     @media (max-width: 360px) {
       .shell { width: calc(100% - 22px); }
       .hero-actions { grid-template-columns: 1fr; }
@@ -380,6 +452,7 @@
       <ul class="nav-links" id="navLinks">
         <li><a href="#projects">Projets</a></li>
         <li><a href="#skills">Compétences</a></li>
+        <li><a href="#veille">Veille</a></li>
         <li><a href="#experience">Parcours</a></li>
         <li><a href="#about">À propos</a></li>
       </ul>
@@ -516,10 +589,53 @@
       </div>
     </section>
 
+    <section class="section" id="veille">
+      <div class="shell">
+        <div class="section-head reveal">
+          <div><span class="eyebrow">03 / BTS SIO · Veille</span><h2>Veille <span class="accent">technologique.</span></h2></div>
+          <p>Suivre les évolutions du numérique, sélectionner des informations fiables et comprendre leurs conséquences : une démarche utile en BTS SIO et dans les métiers de l'informatique.</p>
+        </div>
+        <div class="watch-intro reveal">
+          <span class="watch-live">VEILLE EN CONSTRUCTION</span>
+          <span>Axes de suivi : cybersécurité, intelligence artificielle et infrastructures cloud.</span>
+        </div>
+        <div class="watch-grid">
+          <article class="watch-card reveal">
+            <div class="watch-number">THÈME 01 / SÉCURITÉ</div>
+            <div class="watch-icon" aria-hidden="true">⌁</div>
+            <h3>Cybersécurité</h3>
+            <p>Suivre les vulnérabilités, les cybermenaces, les méthodes de protection et les recommandations destinées aux organisations.</p>
+            <div class="watch-topics"><span>Vulnérabilités</span><span>Ransomware</span><span>Bonnes pratiques</span></div>
+          </article>
+          <article class="watch-card reveal">
+            <div class="watch-number">THÈME 02 / IA</div>
+            <div class="watch-icon" aria-hidden="true">✳</div>
+            <h3>Intelligence artificielle</h3>
+            <p>Observer les usages de l'IA générative, ses limites, ses enjeux de confidentialité et son intégration dans les outils professionnels.</p>
+            <div class="watch-topics"><span>IA générative</span><span>Données</span><span>Automatisation</span></div>
+          </article>
+          <article class="watch-card reveal">
+            <div class="watch-number">THÈME 03 / INFRASTRUCTURE</div>
+            <div class="watch-icon" aria-hidden="true">◈</div>
+            <h3>Cloud & systèmes</h3>
+            <p>Comprendre les évolutions de l'hébergement, de la virtualisation, des conteneurs et de l'administration des systèmes.</p>
+            <div class="watch-topics"><span>Cloud</span><span>Linux</span><span>Conteneurs</span></div>
+          </article>
+        </div>
+        <div class="watch-sources reveal">
+          <strong>Sources de référence pour commencer la veille</strong>
+          <a href="https://cyber.gouv.fr/" target="_blank" rel="noopener noreferrer">ANSSI ↗</a>
+          <a href="https://www.cert.ssi.gouv.fr/" target="_blank" rel="noopener noreferrer">CERT-FR ↗</a>
+          <a href="https://www.cnil.fr/fr/actualite" target="_blank" rel="noopener noreferrer">CNIL ↗</a>
+        </div>
+        <p class="watch-method reveal">Méthode BTS SIO : repérer une actualité, vérifier la source et la date, résumer l'information, expliquer son impact technique ou professionnel, puis conserver le lien et la date de consultation. Les articles détaillés seront ajoutés au fil de la veille.</p>
+      </div>
+    </section>
+
     <section class="section" id="experience">
       <div class="shell">
         <div class="section-head reveal">
-          <div><span class="eyebrow">03 / Expérience</span><h2>Sur le <span class="accent">terrain.</span></h2></div>
+          <div><span class="eyebrow">04 / Expérience</span><h2>Sur le <span class="accent">terrain.</span></h2></div>
           <p>Mes stages m'ont permis de découvrir la maintenance informatique, le développement web et le travail en environnement professionnel.</p>
         </div>
         <div class="timeline">
@@ -546,7 +662,7 @@
     <section class="section" id="education">
       <div class="shell">
         <div class="section-head reveal">
-          <div><span class="eyebrow">04 / Formation</span><h2>Mon <span class="accent">parcours.</span></h2></div>
+          <div><span class="eyebrow">05 / Formation</span><h2>Mon <span class="accent">parcours.</span></h2></div>
         </div>
         <div class="education-grid">
           <article class="education reveal"><div class="year">2025 — 2027</div><h3>BTS Services Informatiques aux Organisations · SLAM</h3><p>Lycée René Descartes · Champs-sur-Marne<br>Deuxième année</p></article>
@@ -558,7 +674,7 @@
     <section class="section" id="about">
       <div class="shell">
         <div class="section-head reveal">
-          <div><span class="eyebrow">05 / À propos</span><h2>Un profil <span class="accent">curieux.</span></h2></div>
+          <div><span class="eyebrow">06 / À propos</span><h2>Un profil <span class="accent">curieux.</span></h2></div>
         </div>
         <div class="about-grid">
           <div class="about-card reveal">
@@ -578,7 +694,7 @@
     <section class="section" id="cv">
       <div class="shell">
         <div class="cv-card reveal">
-          <div><span class="eyebrow">06 / Document</span><h3>Mon CV, en un clic.</h3><p>Retrouvez mon parcours et mes informations dans le document PDF.</p></div>
+          <div><span class="eyebrow">07 / Document</span><h3>Mon CV, en un clic.</h3><p>Retrouvez mon parcours et mes informations dans le document PDF.</p></div>
           <a class="button button-primary" href="cv_muhammad_ali_majeed.pdf" target="_blank" rel="noreferrer">Ouvrir le CV <span aria-hidden="true">↗</span></a>
         </div>
       </div>
@@ -587,7 +703,7 @@
     <section class="section" id="contact">
       <div class="shell">
         <div class="contact-panel reveal">
-          <div><span class="eyebrow">07 / Contact</span><h2>On parle de votre <span class="accent">projet ?</span></h2><p>Pour échanger à propos de mes projets, de mon parcours ou d'une opportunité, vous pouvez m'écrire directement.</p></div>
+          <div><span class="eyebrow">08 / Contact</span><h2>On parle de votre <span class="accent">projet ?</span></h2><p>Pour échanger à propos de mes projets, de mon parcours ou d'une opportunité, vous pouvez m'écrire directement.</p></div>
           <div class="contact-links">
             <a class="button button-primary" href="mailto:muhammadali.majeed77@gmail.com">muhammadali.majeed77@gmail.com</a>
             <a class="button button-secondary" href="https://github.com/muhammad77-ali" target="_blank" rel="noopener noreferrer">Mon GitHub ↗</a>
@@ -639,6 +755,18 @@
       });
 
       const revealItems = document.querySelectorAll(".reveal");
+      // Subtle pointer depth on desktop; disabled for touch and reduced-motion users.
+      if (!reduceMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        document.querySelectorAll(".project, .watch-card").forEach((card) => {
+          card.addEventListener("pointermove", (event) => {
+            const rect = card.getBoundingClientRect();
+            const x = (event.clientX - rect.left) / rect.width - .5;
+            const y = (event.clientY - rect.top) / rect.height - .5;
+            card.style.transform = `translateY(-7px) perspective(900px) rotateX(${-y * 2.2}deg) rotateY(${x * 2.2}deg)`;
+          });
+          card.addEventListener("pointerleave", () => { card.style.transform = ""; });
+        });
+      }
       if ("IntersectionObserver" in window && !reduceMotion) {
         const observer = new IntersectionObserver((entries, currentObserver) => {
           entries.forEach((entry) => {
